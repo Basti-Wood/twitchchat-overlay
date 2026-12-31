@@ -485,6 +485,8 @@ function applyOverlayConfig() {
         css += `.message-box { max-width: ${cfg.msgBoxMaxWidth}px !important; }\n`;
     if (cfg.emoteOnlySize)
         css += `.emote-only .emote { height: ${cfg.emoteOnlySize}em !important; }\n`;
+    if (cfg.emoteOnlyPadding != null)
+        css += `.message-box.emote-only { padding: ${cfg.emoteOnlyPadding}px !important; }\n`;
     if (cfg.nameBubbleMarginLeft != null)
         css += `.username-row { margin-left: ${cfg.nameBubbleMarginLeft}px !important; }\n`;
     if (cfg.nameBubbleMarginBottom != null)
