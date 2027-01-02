@@ -15,6 +15,7 @@ const DEFAULT_CONFIG = {
     msgBoxMaxWidth:         null, // null = no max width
     maxMessages:            10,
     emoteOnlySize:          3,    // em-height multiplier for emote-only messages
+    emoteOnlyPadding:       4,    // px space around the emotes in emote-only messages
     slideDirection:         'right',
     bubbleImages:           [],
     customCSS:              '',
@@ -86,6 +87,10 @@ function buildGeneratedCSS() {
     lines.push('');
     lines.push('.emote-only .emote {');
     lines.push(`    height: ${cfg.emoteOnlySize}em;`);
+    lines.push('}');
+    lines.push('');
+    lines.push('.message-box.emote-only {');
+    lines.push(`    padding: ${cfg.emoteOnlyPadding}px;`);
     lines.push('}');
     if (cfg.fontFamily === '__custom__' && cfg.customFontName) {
         lines.push('');
@@ -355,6 +360,7 @@ function populateForm() {
     document.getElementById('cfg-msg-maxw').value       = currentConfig.msgBoxMaxWidth ?? '';
     document.getElementById('cfg-max-msgs').value       = currentConfig.maxMessages;
     document.getElementById('cfg-emote-size').value     = currentConfig.emoteOnlySize;
+    document.getElementById('cfg-emote-pad').value      = currentConfig.emoteOnlyPadding;
     document.getElementById('cfg-slide-dir').value      = currentConfig.slideDirection || 'right';
 
     document.getElementById('cfg-font-label').textContent =
@@ -425,6 +431,13 @@ function parseCSSToConfig(cssText) {
     if (emoMatch) {
         const h = emoMatch[1].match(/height\s*:\s*([\d.]+)em/);
         if (h) updates.emoteOnlySize = parseFloat(h[1]);
+    }
+
+    // .message-box.emote-only { … }
+    const padMatch = cssText.match(/\.message-box\.emote-only\s*\{([^}]*)\}/s);
+    if (padMatch) {
+        const p = padMatch[1].match(/padding\s*:\s*([\d.]+)px\s*(?:;|$)/);
+        if (p) updates.emoteOnlyPadding = parseFloat(p[1]);
     }
 
     // .username-row { … }
@@ -575,6 +588,12 @@ function setupControls() {
     document.getElementById('cfg-emote-size').addEventListener('input', e => {
         const v = parseFloat(e.target.value);
         currentConfig.emoteOnlySize = Number.isFinite(v) && v > 0 ? v : DEFAULT_CONFIG.emoteOnlySize;
+        saveConfig();
+    });
+
+    document.getElementById('cfg-emote-pad').addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        currentConfig.emoteOnlyPadding = Number.isFinite(v) && v >= 0 ? v : DEFAULT_CONFIG.emoteOnlyPadding;
         saveConfig();
     });
 
